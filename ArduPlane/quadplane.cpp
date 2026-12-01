@@ -47,7 +47,7 @@ const AP_Param::GroupInfo QuadPlane::var_info[] = {
     // @DisplayName: Pilot maximum vertical speed up
     // @Description: The maximum ascending vertical velocity the pilot may request in m/s
     // @Units: m/s
-    // @Range: 0.5 5
+    // @Range: 0.5 30
     // @Increment: 0.1
     // @User: Standard
     AP_GROUPINFO("PILOT_SPD_UP", 18, QuadPlane, pilot_speed_z_max_up, 2.50),
