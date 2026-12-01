@@ -840,6 +840,9 @@ void Tailsitter_Transition::update()
 
     case TRANSITION_ANGLE_WAIT_FW: {
         if (tailsitter.transition_fw_complete()) {
+            const bool reached_angle = plane.arming.is_armed_and_safety_off() &&
+                labs(quadplane.ahrs_view->pitch_sensor) > tailsitter.transition_angle_fw * 100;
+            quadplane.finish_tailsitter_takeoff_transition(reached_angle);
             transition_state = TRANSITION_DONE;
             if (plane.arming.is_armed_and_safety_off()) {
                 fw_limit_start_ms = now;
@@ -856,9 +859,13 @@ void Tailsitter_Transition::update()
         plane.nav_pitch_cd = constrain_float(fw_transition_initial_pitch - (quadplane.tailsitter.transition_rate_fw * dt) * 0.1f * (plane.fly_inverted()?-1.0f:1.0f), -8500, 8500);
         plane.nav_roll_cd = 0;
         quadplane.disable_yaw_rate_time_constant();
-        quadplane.attitude_control->input_euler_angle_roll_pitch_euler_rate_yaw(plane.nav_roll_cd,
-                                                                      plane.nav_pitch_cd,
-                                                                      0);
+        if (quadplane.tailsitter_takeoff_state == QuadPlane::TailsitterTakeoffState::TRANSITION) {
+            quadplane.attitude_control->input_euler_angle_roll_pitch_yaw(
+                plane.nav_roll_cd, plane.nav_pitch_cd, quadplane.takeoff_heading_cd, true);
+        } else {
+            quadplane.attitude_control->input_euler_angle_roll_pitch_euler_rate_yaw(
+                plane.nav_roll_cd, plane.nav_pitch_cd, 0);
+        }
         // set throttle at either hover throttle or current throttle, whichever is higher, through the transition
         quadplane.attitude_control->set_throttle_out(MAX(motors->get_throttle_hover(),quadplane.attitude_control->get_throttle_in()), true, 0);
         quadplane.motors_output();

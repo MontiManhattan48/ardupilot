@@ -114,7 +114,13 @@ void RC_Channel_Plane::mode_switch_changed(modeswitch_pos_t new_pos)
         return;
     }
 
-    plane.set_mode_by_number((Mode::Number)plane.flight_modes[new_pos].get(), ModeReason::RC_COMMAND);
+    const auto requested_mode = (Mode::Number)plane.flight_modes[new_pos].get();
+    if (!plane.set_mode_by_number(requested_mode, ModeReason::RC_COMMAND)) {
+        return;
+    }
+#if HAL_QUADPLANE_ENABLED
+    plane.quadplane.handle_tailsitter_takeoff_switch(requested_mode == Mode::Number::QHOVER);
+#endif
 }
 
 /*

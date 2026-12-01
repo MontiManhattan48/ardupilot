@@ -554,6 +554,37 @@ const AP_Param::GroupInfo QuadPlane::var_info2[] = {
     // @Increment: 1
     // @User: Standard
     AP_GROUPINFO("APPROACH_DIST", 39, QuadPlane, approach_distance, 0),
+
+    // @Param: ATK_ENABLE
+    // @DisplayName: Tailsitter automatic takeoff on the main mode switch
+    // @Description: With QHOVER selected by the main RC switch, start automatic takeoff once armed and safety is off.
+    // @Values: 0:Disabled,1:Enabled
+    // @User: Advanced
+    AP_GROUPINFO("ATK_ENABLE", 43, QuadPlane, takeoff_enabled, 0),
+
+    // @Param: ATK_ALT
+    // @DisplayName: Tailsitter automatic takeoff transition height
+    // @Description: Height above the start of automatic takeoff to begin the fixed wing transition.
+    // @Units: m
+    // @Range: 5 150
+    // @User: Advanced
+    AP_GROUPINFO("ATK_ALT", 40, QuadPlane, takeoff_transition_height, 45),
+
+    // @Param: ATK_LEAN_ALT
+    // @DisplayName: Tailsitter automatic takeoff minimum lean height
+    // @Description: Height above the start of automatic takeoff before leaning forward.
+    // @Units: m
+    // @Range: 2 100
+    // @User: Advanced
+    AP_GROUPINFO("ATK_LEAN_ALT", 41, QuadPlane, takeoff_lean_height, 5),
+
+    // @Param: ATK_LEAN_ANG
+    // @DisplayName: Tailsitter automatic takeoff forward lean angle
+    // @Description: Forward lean during the climb. Zero gives a vertical climb.
+    // @Units: deg
+    // @Range: 0 15
+    // @User: Advanced
+    AP_GROUPINFO("ATK_LEAN_ANG", 42, QuadPlane, takeoff_lean_angle, 5),
     
     AP_GROUPEND
 };
@@ -1866,7 +1897,8 @@ void QuadPlane::update_throttle_suppression(void)
     }
 
     // allow for takeoff
-    if (plane.control_mode == &plane.mode_auto && is_vtol_takeoff(plane.mission.get_current_nav_cmd().id)) {
+    if ((plane.control_mode == &plane.mode_auto && is_vtol_takeoff(plane.mission.get_current_nav_cmd().id)) ||
+        (plane.control_mode == &plane.mode_qhover && tailsitter_takeoff_state == TailsitterTakeoffState::CLIMB)) {
         return;
     }
 

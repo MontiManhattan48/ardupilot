@@ -304,6 +304,10 @@ bool AP_Arming_Plane::arm(const AP_Arming::Method method, const bool do_arming_c
         return false;
     }
 
+#if HAL_QUADPLANE_ENABLED
+    plane.quadplane.capture_tailsitter_takeoff_heading();
+#endif
+
     if (plane.update_home()) {
         // after update_home the home position could still be
         // different from the current_loc if the EKF refused the
@@ -364,6 +368,10 @@ bool AP_Arming_Plane::disarm(const AP_Arming::Method method, bool do_disarm_chec
     if ((plane.quadplane.air_mode == AirMode::ON) && (rc().find_channel_for_option(RC_Channel::AUX_FUNC::AIRMODE) == nullptr)) {
         plane.quadplane.air_mode = AirMode::OFF;
     }
+#endif
+
+#if HAL_QUADPLANE_ENABLED
+    plane.quadplane.clear_tailsitter_takeoff();
 #endif
 
     //only log if disarming was successful

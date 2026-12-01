@@ -55,6 +55,7 @@ public:
     friend class ModeAvoidADSB;
     friend class ModeGuided;
     friend class ModeQHover;
+    friend class ModeFBWB;
     friend class ModeQLand;
     friend class ModeQLoiter;
     friend class ModeQRTL;
@@ -245,6 +246,33 @@ private:
 
     // set climb rate in position controller
     void set_climb_rate_cms(float target_climb_rate_cms);
+
+    enum class TailsitterTakeoffState : uint8_t {
+        IDLE,
+        CLIMB,
+        TRANSITION,
+        CRUISE,
+    };
+    TailsitterTakeoffState tailsitter_takeoff_state;
+    AP_Int8 takeoff_enabled;
+    AP_Float takeoff_transition_height;
+    AP_Float takeoff_lean_height;
+    AP_Float takeoff_lean_angle;
+    float takeoff_start_down_m;
+    int32_t takeoff_heading_cd;
+    uint32_t takeoff_height_reset_ms;
+    uint32_t takeoff_yaw_reset_ms;
+    bool takeoff_heading_valid;
+    bool takeoff_switch_selected;
+    bool takeoff_pending;
+
+    void capture_tailsitter_takeoff_heading();
+    void clear_tailsitter_takeoff();
+    void handle_tailsitter_takeoff_switch(bool selected);
+    bool run_tailsitter_takeoff_climb();
+    void start_tailsitter_takeoff_when_ready();
+    bool tailsitter_takeoff_estimates_healthy(float &down_m);
+    void finish_tailsitter_takeoff_transition(bool success);
 
     // get pilot desired yaw rate in cd/s
     float get_pilot_input_yaw_rate_cds(void) const;

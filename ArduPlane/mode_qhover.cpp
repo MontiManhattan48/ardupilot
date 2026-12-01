@@ -33,14 +33,20 @@ void ModeQHover::run()
         return;
     }
 
-    if (quadplane.throttle_wait) {
-        quadplane.set_desired_spool_state(AP_Motors::DesiredSpoolState::GROUND_IDLE);
-        attitude_control->set_throttle_out(0, true, 0);
-        quadplane.relax_attitude_control();
-        pos_control->relax_z_controller(0);
-    } else {
-        plane.quadplane.assign_tilt_to_fwd_thr();
-        quadplane.hold_hover(quadplane.get_pilot_desired_climb_rate_cms());
+    const bool automatic_climb = quadplane.run_tailsitter_takeoff_climb();
+    if (plane.control_mode != this) {
+        return;
+    }
+    if (!automatic_climb) {
+        if (quadplane.throttle_wait) {
+            quadplane.set_desired_spool_state(AP_Motors::DesiredSpoolState::GROUND_IDLE);
+            attitude_control->set_throttle_out(0, true, 0);
+            quadplane.relax_attitude_control();
+            pos_control->relax_z_controller(0);
+        } else {
+            plane.quadplane.assign_tilt_to_fwd_thr();
+            quadplane.hold_hover(quadplane.get_pilot_desired_climb_rate_cms());
+        }
     }
 
     // Stabilize with fixed wing surfaces

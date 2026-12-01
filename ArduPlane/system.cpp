@@ -319,6 +319,11 @@ bool Plane::set_mode(Mode &new_mode, const ModeReason reason)
     // exit previous mode
     old_mode.exit();
 
+#if HAL_QUADPLANE_ENABLED
+    quadplane.tailsitter_takeoff_state = QuadPlane::TailsitterTakeoffState::IDLE;
+    quadplane.takeoff_pending = false;
+#endif
+
     // log and notify mode change
 #if HAL_LOGGING_ENABLED
     logger.Write_Mode(control_mode->mode_number(), control_mode_reason);
